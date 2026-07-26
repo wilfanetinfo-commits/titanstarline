@@ -65,12 +65,12 @@
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 
     const firebaseConfig = {
-      apiKey: "YOUR_API_KEY_HERE",
-      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-      projectId: "YOUR_PROJECT_ID",
-      storageBucket: "YOUR_PROJECT_ID.appspot.com",
-      messagingSenderId: "YOUR_SENDER_ID",
-      appId: "YOUR_APP_ID"
+      apiKey: "AIzaSyBMJGywTIWRAU58e-REeHz0aX_wDNBCa44",
+      authDomain: "titanstarline.firebaseapp.com",
+      projectId: "titanstarline",
+      storageBucket: "titanstarline.firebasestorage.app",
+      messagingSenderId: "587938627046",
+      appId: "1:587938627046:web:203267c7f665139f7eaa27"
     };
 
     const isConfigured = firebaseConfig.apiKey !== "YOUR_API_KEY_HERE";
@@ -398,19 +398,20 @@
       padding: 13px 0;
       box-shadow: 0 4px 28px rgba(36,20,84,0.1);
     }
-    .nav-row { display: flex; align-items: center; justify-content: space-between; min-height: 56px; }
+    .nav-row { display: flex; align-items: center; justify-content: space-between; min-height: 56px; gap: 20px; }
     .nav-logo {
       font-family: var(--f-display); font-size: 1.6rem; font-weight: 600;
       color: var(--c-ocean); letter-spacing: 0.01em;
       display: flex; align-items: center; gap: 10px;
+      flex-shrink: 0;
     }
     .nav-logo img { width: 52px; height: 52px; border-radius: 50%; display: block; }
     .nav-logo-text { display: flex; flex-direction: column; line-height: 1.05; }
     .nav-logo-text small { font-family: var(--f-body); font-size: 0.56rem; font-weight: 400; letter-spacing: 0.16em; color: var(--c-muted); text-transform: uppercase; }
     .nav-logo { font-size: 1.75rem; }
     .nav-logo sup { font-size: 0.45em; color: var(--c-gold); vertical-align: super; letter-spacing: 0; }
-    .nav-links { display: flex; align-items: center; gap: 34px; list-style: none; }
-    .nav-links a { color: var(--c-body); font-size: 0.86rem; font-weight: 400; transition: color var(--dur); position: relative; }
+    .nav-links { display: flex; align-items: center; gap: 24px; list-style: none; flex-wrap: nowrap; white-space: nowrap; }
+    .nav-links a { color: var(--c-body); font-size: 0.84rem; font-weight: 400; transition: color var(--dur); position: relative; }
     .nav-links a.active { color: var(--c-gold); font-weight: 600; }
     .nav-links a.active::after { content: ''; position: absolute; left: 0; right: 0; bottom: -8px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--c-gold), var(--c-wave)); }
 
@@ -435,7 +436,7 @@
     .dot-nav a:hover .dot-label { opacity: 1; }
     @media (max-width: 1200px) { .dot-nav { display: none; } }
     .nav-links a:hover { color: var(--c-gold); }
-    .nav-right { display: flex; align-items: center; gap: 14px; }
+    .nav-right { display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
     .hamburger { display: none; flex-direction: column; gap: 5px; background: none; border: none; padding: 4px; }
     .hamburger span { display: block; width: 22px; height: 2px; background: var(--c-ocean); border-radius: 2px; transition: var(--dur); }
 
@@ -819,7 +820,14 @@
     .admin-empty { color: var(--c-muted); font-size: 0.82rem; font-style: italic; padding: 10px 0; }
 
     /* ══ RESPONSIVE ═══════════════════════════════ */
-    @media (max-width: 960px) {
+    @media (max-width: 1360px) {
+      .nav-right .btn-outline-ocean { display: none; } /* drop "Call Us" first — Get a Quote + toggle remain */
+    }
+    @media (max-width: 1180px) {
+      .nav-links { gap: 16px; }
+      .nav-links a { font-size: 0.8rem; }
+    }
+    @media (max-width: 1060px) {
       .nav-links, .nav-right { display: none; }
       .hamburger { display: flex; }
       .contact-grid { grid-template-columns: 1fr; }
@@ -1439,6 +1447,24 @@ let USING_FIREBASE = false;
    to Firestore ("analyticsEvents") when connected; else
    falls back to a simple localStorage counter so the
    Reports tab still shows something useful offline. ═ */
+/* ══ HTML ESCAPING ═══════════════════════════════
+   Anything that came from a form (wholesale quotes,
+   general enquiries) or the database is untrusted and
+   must be escaped before being inserted via innerHTML —
+   otherwise a submitted "company name" of e.g.
+   <img src=x onerror=...> would execute in the admin's
+   browser when viewed in Reports. Always wrap dynamic
+   text in esc() before interpolating into a template. */
+function esc(str) {
+  if (str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
 const EVENT_COUNTS_KEY = 'titanstarline_event_counts';
 function trackEvent(name, meta) {
   if (window.fb && window.fb.configured) {
@@ -1534,15 +1560,15 @@ function renderProducts(cat = 'all') {
   grid.innerHTML = filtered.map(p => `
     <div class="p-card reveal ${p.inStock ? '' : 'oos'}">
       <div class="p-thumb">
-        ${p.badge ? `<div class="p-badge ${p.badgeClass}">${p.badge}</div>` : ''}
-        <img src="${p.img}" alt="${p.name}" class="p-thumb-img"/>
+        ${p.badge ? `<div class="p-badge ${p.badgeClass}">${esc(p.badge)}</div>` : ''}
+        <img src="${p.img}" alt="${esc(p.name)}" class="p-thumb-img"/>
       </div>
       <div class="p-body">
-        <div class="p-name">${p.name}</div>
-        <div class="p-desc">${p.desc}</div>
+        <div class="p-name">${esc(p.name)}</div>
+        <div class="p-desc">${esc(p.desc)}</div>
         <div class="p-foot">
-          <div class="p-price">${p.price} <small>${p.unit}</small></div>
-          <button class="p-add" onclick="${p.inStock ? `addToEnquiry('${p.name}')` : ''}" title="${p.inStock ? 'Add to enquiry' : 'Out of stock'}" ${p.inStock ? '' : 'disabled'}>+</button>
+          <div class="p-price">${esc(p.price)} <small>${esc(p.unit)}</small></div>
+          <button class="p-add" onclick="${p.inStock ? `addToEnquiry('${esc(p.name).replace(/'/g, "\\'")}')` : ''}" title="${p.inStock ? 'Add to enquiry' : 'Out of stock'}" ${p.inStock ? '' : 'disabled'}>+</button>
         </div>
       </div>
     </div>`).join('');
@@ -1814,18 +1840,18 @@ function renderReportsTab() {
   } else {
     quotesList.innerHTML = QUOTES_DATA.map(q => `
       <div class="admin-report-card">
-        <div class="arc-top"><span class="arc-name">${q.company || 'Unknown company'}</span><span class="arc-time">${fmtTimestamp(q.submittedAt)}</span></div>
-        <div class="arc-row">Contact: ${q.contactPerson || '—'} · ${q.phone || '—'}</div>
-        <div class="arc-row">Market: ${q.targetMarket || '—'} · Volume: ${q.volume || '—'}</div>
-        <div class="arc-row">Packaging: ${(q.packaging || []).join(', ') || '—'}</div>
-        ${q.notes ? `<div class="arc-row">Notes: ${q.notes}</div>` : ''}
+        <div class="arc-top"><span class="arc-name">${esc(q.company) || 'Unknown company'}</span><span class="arc-time">${fmtTimestamp(q.submittedAt)}</span></div>
+        <div class="arc-row">Contact: ${esc(q.contactPerson) || '—'} · ${esc(q.phone) || '—'}</div>
+        <div class="arc-row">Market: ${esc(q.targetMarket) || '—'} · Volume: ${esc(q.volume) || '—'}</div>
+        <div class="arc-row">Packaging: ${esc((q.packaging || []).join(', ')) || '—'}</div>
+        ${q.notes ? `<div class="arc-row">Notes: ${esc(q.notes)}</div>` : ''}
         <div class="arc-actions">
           <a class="arc-wa" target="_blank" href="${waForwardLink('New Wholesale Quote Request', [
             `Company: ${q.company || '—'}`, `Contact: ${q.contactPerson || '—'} (${q.phone || '—'})`,
             `Market: ${q.targetMarket || '—'}`, `Volume: ${q.volume || '—'}`,
             `Packaging: ${(q.packaging || []).join(', ') || '—'}`, q.notes ? `Notes: ${q.notes}` : ''
           ])}"><svg class="icon"><use href="#i-chat"/></svg> Notify via WhatsApp</a>
-          <button class="arc-del" onclick="adminDeleteLead('wholesaleQuotes','${q.id}')"><svg class="icon"><use href="#i-close"/></svg> Delete</button>
+          <button class="arc-del" onclick="adminDeleteLead('wholesaleQuotes','${esc(q.id)}')"><svg class="icon"><use href="#i-close"/></svg> Delete</button>
         </div>
       </div>
     `).join('');
@@ -1841,16 +1867,16 @@ function renderReportsTab() {
   } else {
     enqList.innerHTML = ENQUIRIES_DATA.map(q => `
       <div class="admin-report-card">
-        <div class="arc-top"><span class="arc-name">${q.firstName || ''} ${q.lastName || ''}</span><span class="arc-time">${fmtTimestamp(q.submittedAt)}</span></div>
-        <div class="arc-row">${q.email || '—'} · ${q.phone || '—'}</div>
-        <div class="arc-row">Type: ${q.enquiryType || 'General Enquiry'}</div>
-        ${q.message ? `<div class="arc-row">Message: ${q.message}</div>` : ''}
+        <div class="arc-top"><span class="arc-name">${esc(q.firstName)} ${esc(q.lastName)}</span><span class="arc-time">${fmtTimestamp(q.submittedAt)}</span></div>
+        <div class="arc-row">${esc(q.email) || '—'} · ${esc(q.phone) || '—'}</div>
+        <div class="arc-row">Type: ${esc(q.enquiryType) || 'General Enquiry'}</div>
+        ${q.message ? `<div class="arc-row">Message: ${esc(q.message)}</div>` : ''}
         <div class="arc-actions">
           <a class="arc-wa" target="_blank" href="${waForwardLink('New Website Enquiry', [
             `From: ${q.firstName || ''} ${q.lastName || ''}`, `Contact: ${q.email || '—'} / ${q.phone || '—'}`,
             `Type: ${q.enquiryType || 'General Enquiry'}`, q.message ? `Message: ${q.message}` : ''
           ])}"><svg class="icon"><use href="#i-chat"/></svg> Notify via WhatsApp</a>
-          <button class="arc-del" onclick="adminDeleteLead('generalEnquiries','${q.id}')"><svg class="icon"><use href="#i-close"/></svg> Delete</button>
+          <button class="arc-del" onclick="adminDeleteLead('generalEnquiries','${esc(q.id)}')"><svg class="icon"><use href="#i-close"/></svg> Delete</button>
         </div>
       </div>
     `).join('');
@@ -1869,7 +1895,7 @@ function renderAdminProductsList() {
     <div class="admin-product-row">
       <button class="admin-remove-btn" onclick="adminRemoveProduct(${i})">Remove</button>
       <div class="form-row">
-        <div><label>Name</label><input value="${p.name.replace(/"/g,'&quot;')}" onchange="adminUpdateProduct(${i},'name',this.value)"/></div>
+        <div><label>Name</label><input value="${esc(p.name)}" onchange="adminUpdateProduct(${i},'name',this.value)"/></div>
         <div><label>Status</label>
           <select onchange="adminUpdateProduct(${i},'inStock',this.value === 'true')">
             <option value="true" ${p.inStock ? 'selected' : ''}>In Stock</option>
@@ -1878,11 +1904,11 @@ function renderAdminProductsList() {
         </div>
       </div>
       <div class="form-row">
-        <div><label>Price</label><input value="${(p.price||'').replace(/"/g,'&quot;')}" onchange="adminUpdateProduct(${i},'price',this.value)"/></div>
-        <div><label>Unit / Note</label><input value="${(p.unit||'').replace(/"/g,'&quot;')}" onchange="adminUpdateProduct(${i},'unit',this.value)"/></div>
+        <div><label>Price</label><input value="${esc(p.price)}" onchange="adminUpdateProduct(${i},'price',this.value)"/></div>
+        <div><label>Unit / Note</label><input value="${esc(p.unit)}" onchange="adminUpdateProduct(${i},'unit',this.value)"/></div>
       </div>
       <label>Description</label>
-      <textarea onchange="adminUpdateProduct(${i},'desc',this.value)">${p.desc||''}</textarea>
+      <textarea onchange="adminUpdateProduct(${i},'desc',this.value)">${esc(p.desc)}</textarea>
       <label style="margin-top:12px;">Photo</label>
       <input type="file" accept="image/*" onchange="adminUploadProductImage(event, ${i})"/>
       <img src="${p.img}" class="admin-img-preview" style="max-height:80px;"/>
